@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Discogs 컬렉션 추가</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 720px; margin: 40px auto; line-height: 1.5; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin: 16px 0; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    input[type="number"] { padding: 8px; border-radius: 8px; border: 1px solid #ccc; width: 180px; }
+    input[type="submit"], a.btn { padding: 10px 16px; border-radius: 10px; background: black; color: white; text-decoration: none; border: none; cursor: pointer; }
+    .muted { color: #666; }
+    .ok { color: #0a7e2f; }
+    .err { color: #c0392b; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Discogs 컬렉션 추가</h1>
+
+  {% if msg %}
+    <div class="card ok">{{ msg }}</div>
+  {% endif %}
+  {% if err %}
+    <div class="card err">{{ err }}</div>
+  {% endif %}
+
+  <div class="card">
+    <h2>연결 상태</h2>
+    {% if connected %}
+      <p>✅ 연결됨{% if username %} — <strong>{{ username }}</strong>{% endif %}</p>
+      <p class="muted">연결 해제하려면 브라우저 쿠키/세션을 지우거나 상단 ‘로그아웃’을 사용하세요.</p>
+    {% else %}
+      <p>❌ 미연결</p>
+      <a class="btn" href="/auth/discogs/login">Discogs 연결하기</a>
+    {% endif %}
+  </div>
+
+  {% if connected %}
+    <div class="card">
+      <h2>컬렉션에 릴리즈 추가</h2>
+      <form method="post" action="/collection/add">
+        <div class="row">
+          <label for="release_id">Release ID</label>
+          <input type="number" id="release_id" name="release_id" placeholder="예: 249504" required />
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <label for="folder_id">Folder ID</label>
+          <input type="number" id="folder_id" name="folder_id" value="1" />
+          <span class="muted">기본: 1 (All)</span>
+        </div>
+        <div style="margin-top:12px;">
+          <input type="submit" value="컬렉션에 추가">
+        </div>
+      </form>
+      <p class="muted" style="margin-top:8px;">
+        * 성공 시 상단에 결과 메시지가 표시됩니다. 실패 시 Discogs의 오류 메시지가 그대로 표시됩니다.
+      </p>
+    </div>
+  {% endif %}
+
+  <p><a class="btn" href="/logout">로그아웃</a></p>
+</body>
+</html>
