@@ -1,84 +1,151 @@
-# Discogs Release Search & Collection Manager
+# Discogs LP Release Search Tool
 
-This project is a simple web application that lets you search for music releases on Discogs and add them to your personal collection.  
-It uses **FastAPI** on the backend, the **Discogs API (OAuth 1.0a)** for authentication, and **Jinja2 templates** for the frontend.
+Discogs API를 활용하여 LP(바이닐 레코드)의 릴리즈 정보를 검색하는 웹 애플리케이션입니다.
 
----
+## 🚀 기술 스택
 
-## Features
+### Frontend
+- **React** with TypeScript
+- **Vite** - 빠른 개발 환경
+- **CSS Modules** - 스타일링
 
-- **Release Search** – find album releases on Discogs.
-- **Collection Management** – add releases to your personal Discogs collection.
-- **OAuth Authentication** – secure login through Discogs.
-- **Web Interface** – user-friendly form to add releases by ID.
+### Backend
+- **Node.js** with TypeScript
+- **Express** - RESTful API 서버
+- **Discogs API** - 음반 정보 검색
 
----
+## 📁 프로젝트 구조
 
-## Installation
-
-### 1. Clone the repository
-```bash
-git clone https://github.com/yourname/discogs-collection.git
-cd discogs-collection
+```
+llm_discogs/
+├── client/                 # React 프론트엔드
+│   ├── src/
+│   │   ├── components/    # React 컴포넌트
+│   │   ├── services/      # API 통신 로직
+│   │   ├── types/         # TypeScript 타입 정의
+│   │   ├── App.tsx        # 메인 앱 컴포넌트
+│   │   └── main.tsx       # 엔트리 포인트
+│   ├── public/            # 정적 파일
+│   └── package.json
+├── server/                # Node.js 백엔드
+│   ├── src/
+│   │   ├── routes/        # API 라우트
+│   │   ├── services/      # Discogs API 연동
+│   │   ├── types/         # TypeScript 타입 정의
+│   │   └── index.ts       # 서버 엔트리 포인트
+│   └── package.json
+└── README.md
 ```
 
-### 2. Set up a virtual environment
+## 🔧 설치 및 실행
+
+### 사전 요구사항
+- **Node.js** 18+ 
+- **npm** or **yarn**
+- **Discogs API Token** → [발급받기](https://www.discogs.com/settings/developers)
+
+### 1️⃣ Discogs API 토큰 발급
+
+1. [Discogs 개발자 설정](https://www.discogs.com/settings/developers)에 접속
+2. "Generate new token" 클릭
+3. 발급된 토큰 복사
+
+### 2️⃣ Backend 설정
+
 ```bash
-conda create -n discogs python=3.10
-conda activate discogs
+# 서버 디렉토리로 이동
+cd server
+
+# 의존성 설치
+npm install
+
+# .env 파일 생성
+cp .env.example .env
+
+# .env 파일을 열어 토큰 입력
+# DISCOGS_TOKEN=your_actual_token_here
 ```
 
-### 3. Install dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Configure environment variables  
-Create a `.env` file in the project root:
-
+**server/.env** 파일 내용:
 ```env
-DISCOGS_KEY=your_discogs_consumer_key
-DISCOGS_SECRET=your_discogs_consumer_secret
-CALLBACK_URL=http://localhost:8000/auth/discogs/callback
-USER_AGENT=MyDiscogsApp/1.0 (+http://localhost)
-SESSION_SECRET=choose_a_random_secret
+DISCOGS_TOKEN=your_actual_token_here
+PORT=3000
+CLIENT_URL=http://localhost:5173
 ```
 
-> You can obtain your `DISCOGS_KEY` and `DISCOGS_SECRET` by registering an app in your [Discogs Developer Settings](https://www.discogs.com/settings/developers).
+### 3️⃣ Frontend 설정
 
-### 5. Run the server
 ```bash
-uvicorn main:app --reload
+# 클라이언트 디렉토리로 이동
+cd client
+
+# 의존성 설치
+npm install
 ```
 
----
+### 4️⃣ 실행
 
-## Usage
+**터미널 1 - Backend 서버 실행:**
+```bash
+cd server
+npm run dev
+```
+✅ 서버가 `http://localhost:3000`에서 실행됩니다.
 
-1. Open `http://localhost:8000` in your browser.
-2. Click **“Connect Discogs”** to log in and authorize the app.
-3. Enter a release ID and add it to your collection.
-4. Confirm it appears in your Discogs account.
+**터미널 2 - Frontend 개발 서버 실행:**
+```bash
+cd client
+npm run dev
+```
+✅ 프론트엔드가 `http://localhost:5173`에서 실행됩니다.
 
----
+브라우저에서 `http://localhost:5173` 접속!
 
-## Tech Stack
+## 📖 주요 기능
 
-- **FastAPI** – backend framework
-- **Jinja2** – template engine
-- **Discogs API (OAuth 1.0a)** – authentication & collection management
+- [ ] LP 제목으로 릴리즈 검색
+- [ ] 아티스트명으로 검색
+- [ ] 릴리즈 상세 정보 조회
+- [ ] 트랙리스트 확인
+- [ ] 이미지 갤러리 보기
 
----
+## 🔍 API 엔드포인트
 
-## Roadmap
+### `GET /api/search`
+LP 릴리즈 검색
 
-- Improve search with natural language queries
-- Add support for removing items from collection
-- Persist user tokens in a database
-- Collection browsing inside the app
+**Query Parameters:**
+- `q`: 검색어 (필수)
+- `type`: 검색 타입 (release, master, artist)
+- `page`: 페이지 번호 (기본값: 1)
 
----
+**Response:**
+```json
+{
+  "results": [...],
+  "pagination": {...}
+}
+```
 
-## License
+### `GET /api/release/:id`
+릴리즈 상세 정보 조회
 
-This project is licensed under the MIT License.
+**Response:**
+```json
+{
+  "id": 123456,
+  "title": "Album Title",
+  "artists": [...],
+  "tracklist": [...],
+  "images": [...]
+}
+```
+
+## 📝 개발 상태
+
+현재 프로젝트는 초기 설정 단계입니다.
+
+## 📄 라이선스
+
+ISC
+
